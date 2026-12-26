@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JavaScript Display & Popup Functions Practice</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; line-height: 1.6; }
+    button { display: block; margin: 10px 0; padding: 8px 14px; cursor: pointer; }
+    #output-box { padding: 15px; background: #f4f4f4; border-left: 4px solid #007bff; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <h2>JS Display & Popup Playground</h2>
+  
+  <!-- Area where webpage output will appear -->
+  <div id="output-box">Output will appear here...</div>
+
+  <!-- Practice Buttons -->
+  <button onclick="showInnerHTML()">1. Test innerHTML (renders HTML tags)</button>
+  <button onclick="showTextContent()">2. Test textContent (plain text only)</button>
+  <button onclick="showConsole()">3. Test console.log() (press F12 to view)</button>
+  <button onclick="showAlert()">4. Test alert()</button>
+  <button onclick="showConfirm()">5. Test confirm()</button>
+  <button onclick="showPrompt()">6. Test prompt()</button>
+  <button onclick="showDocumentWrite()">7. Test document.write() (overwrites page!)</button>
+
+  <script>
+    const outputBox = document.getElementById("output-box");
+
+    // 1. innerHTML: Parses HTML tags inside the string
+    function showInnerHTML() {
+      outputBox.innerHTML = "<strong>innerHTML:</strong> This text is <em>bold and italic</em>!";
+    }
+
+    // 2. textContent: Treats everything as literal plain text (safer)
+    function showTextContent() {
+      outputBox.textContent = "<strong>textContent:</strong> Notice how HTML tags are NOT rendered here.";
+    }
+
+    // 3. console.log(): Prints to Developer Tools Console
+    function showConsole() {
+      const sampleData = { language: "JavaScript", topic: "Display Functions" };
+      console.log("Hello from console.log()!");
+      console.log("Object data:", sampleData);
+      outputBox.textContent = "Check your browser Console (Right-click -> Inspect -> Console).";
+    }
+
+    // 4. alert(): Displays a simple popup message
+    function showAlert() {
+      alert("This is an alert() box! Click OK to continue.");
+    }
+
+    // 5. confirm(): Returns true (OK) or false (Cancel)
+    function showConfirm() {
+      const userChoice = confirm("Do you want to proceed?");
+      
+      if (userChoice) {
+        outputBox.textContent = "confirm() result: You clicked OK (true).";
+      } else {
+        outputBox.textContent = "confirm() result: You clicked Cancel (false).";
+      }
+    }
+
+    // 6. prompt(): Collects user text input (returns string or null)
+    function showPrompt() {
+      const name = prompt("What is your name?", "Alex");
+
+      if (name === null) {
+        outputBox.textContent = "prompt() result: You canceled the prompt (null).";
+      } else if (name.trim() === "") {
+        outputBox.textContent = "prompt() result: You left the input blank.";
+      } else {
+        outputBox.textContent = "prompt() result: Hello, " + name + "!";
+      }
+    }
+
+    // 7. document.write(): Overwrites the entire page if called after load
+    function showDocumentWrite() {
+      document.write("<h2>Page Overwritten!</h2><p>document.write() wiped out the original HTML. Refresh the page to go back.</p>");
+    }
+  </script>
+
+</body>
+</html>
