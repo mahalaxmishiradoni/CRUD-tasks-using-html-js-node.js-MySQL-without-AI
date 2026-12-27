@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Users</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #172033;
+            background: #f3f6fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 48px 20px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: #5368c5;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: #68738a;
+        }
+
+        .users-panel {
+            overflow: hidden;
+            border: 1px solid #e2e8f2;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 12px 32px rgb(31 48 85 / 8%);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .search-field {
+            display: grid;
+            flex: 1;
+            gap: 7px;
+            max-width: 420px;
+            color: #536078;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #d7deeb;
+            border-radius: 9px;
+            color: #172033;
+            font: inherit;
+            font-weight: 400;
+        }
+
+        input:focus-visible,
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #aab7ff;
+            outline-offset: 2px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: #5368c5;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: #4055b2;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .list-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px 10px;
+        }
+
+        .list-summary h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        #userCount {
+            color: #68738a;
+            font-size: 0.9rem;
+        }
+
+        .status {
+            margin: 0 20px 14px;
+            color: #536078;
+            font-size: 0.92rem;
+        }
+
+        .status:empty {
+            display: none;
+        }
+
+        .status.error {
+            color: #b42318;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 14px 20px;
+            border-top: 1px solid #edf0f6;
+        }
+
+        th {
+            background: #f8f9fc;
+            color: #68738a;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        th button {
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            font-size: inherit;
+            letter-spacing: inherit;
+            text-align: left;
+            text-transform: inherit;
+        }
+
+        th button:hover:not(:disabled) {
+            background: transparent;
+            color: #4055b2;
+        }
+
+        .sort-indicator {
+            color: #5368c5;
+        }
+
+        tbody tr:hover {
+            background: #f8f9ff;
+        }
+
+        td:last-child {
+            color: #5368c5;
+            overflow-wrap: anywhere;
+        }
+
+        .panel-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e8edf5;
+            color: #68738a;
+            font-size: 0.85rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4055b2;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 30px 14px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search-field {
+                max-width: none;
+            }
+
+            .toolbar button {
+                width: 100%;
+            }
+
+            th,
+            td {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header class="page-heading">
+            <p class="eyebrow">Your account directory</p>
+            <h1>Registered users</h1>
+            <p class="subtitle">Browse the people registered in your application.</p>
+        </header>
+
+        <section class="users-panel" aria-labelledby="listTitle">
+            <div class="toolbar">
+                <label class="search-field" for="searchInput">
+                    Search users
+                    <input
+                        id="searchInput"
+                        type="search"
+                        placeholder="Search by name or email"
+                        autocomplete="off"
+                    >
+                </label>
+                <button id="refreshButton" type="button">Refresh list</button>
+            </div>
+
+            <div class="list-summary">
+                <h2 id="listTitle">All users</h2>
+                <span id="userCount">0 users</span>
+            </div>
+            <p id="status" class="status" role="status" aria-live="polite">Loading users...</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col" aria-sort="ascending">
+                                <button type="button" data-sort="id">
+                                    ID <span class="sort-indicator" aria-hidden="true">ASC</span>
+                                </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                                <button type="button" data-sort="firstname">
+                                    First name <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                                <button type="button" data-sort="lastname">
+                                    Last name <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                            <th scope="col" aria-sort="none">
+                                <button type="button" data-sort="email">
+                                    Email <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="userRows"></tbody>
+                </table>
+            </div>
+
+            <footer class="panel-footer">User information is read-only. Passwords are not displayed.</footer>
+        </section>
+
+        <a class="back-link" href="http://localhost:3000/">Back to registration</a>
+    </main>
+
+    <script>
+        const apiUrl = 'http://localhost:3000/api/users';
+        const userRows = document.getElementById('userRows');
+        const statusMessage = document.getElementById('status');
+        const userCount = document.getElementById('userCount');
+        const searchInput = document.getElementById('searchInput');
+        const refreshButton = document.getElementById('refreshButton');
+
+        let users = [];
+        let sortColumn = 'id';
+        let sortDirection = 1;
+
+        function renderUsers() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            const visibleUsers = users
+                .filter((user) => [user.id, user.firstname, user.lastname, user.email]
+                    .some((value) => String(value ?? '').toLowerCase().includes(searchTerm)))
+                .sort((first, second) => {
+                    const firstValue = String(first[sortColumn] ?? '');
+                    const secondValue = String(second[sortColumn] ?? '');
+                    return sortDirection * firstValue.localeCompare(secondValue, undefined, {
+                        sensitivity: 'base',
+                        numeric: true
+                    });
+                });
+
+            userRows.replaceChildren();
+            userCount.textContent = users.length === visibleUsers.length
+                ? `${users.length} ${users.length === 1 ? 'user' : 'users'}`
+                : `Showing ${visibleUsers.length} of ${users.length} users`;
+
+            if (users.length === 0) {
+                statusMessage.textContent = 'No users found. Register a user to see them here.';
+            } else if (visibleUsers.length === 0) {
+                statusMessage.textContent = 'No users match your search.';
+            } else {
+                statusMessage.textContent = '';
+            }
+            statusMessage.classList.remove('error');
+
+            visibleUsers.forEach((user) => {
+                const row = document.createElement('tr');
+
+                [user.id, user.firstname, user.lastname, user.email].forEach((value) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value ?? '';
+                    row.appendChild(cell);
+                });
+
+                userRows.appendChild(row);
+            });
+        }
+
+        async function loadUsers() {
+            refreshButton.disabled = true;
+            statusMessage.classList.remove('error');
+            statusMessage.textContent = 'Loading users...';
+
+            try {
+                const response = await fetch(apiUrl);
+                const contentType = response.headers.get('content-type') || '';
+
+                if (!contentType.includes('application/json')) {
+                    throw new Error('The API did not return JSON. Restart the Node server and try again.');
+                }
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.message || 'Unable to retrieve users.');
+                }
+                if (!Array.isArray(result)) {
+                    throw new Error('The API returned an unexpected response.');
+                }
+                if (result.some((user) => user.id === undefined || user.id === null)) {
+                    throw new Error('The running API does not include user IDs. Restart the Node server and try again.');
+                }
+
+                users = result;
+                renderUsers();
+            } catch (error) {
+                statusMessage.classList.add('error');
+                statusMessage.textContent = error.message || 'Unable to retrieve users.';
+            } finally {
+                refreshButton.disabled = false;
+            }
+        }
+
+        searchInput.addEventListener('input', renderUsers);
+        refreshButton.addEventListener('click', loadUsers);
+
+        document.querySelectorAll('[data-sort]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const nextColumn = button.dataset.sort;
+                if (sortColumn === nextColumn) {
+                    sortDirection *= -1;
+                } else {
+                    sortColumn = nextColumn;
+                    sortDirection = 1;
+                }
+
+                document.querySelectorAll('[data-sort]').forEach((sortButton) => {
+                    const isActive = sortButton.dataset.sort === sortColumn;
+                    const header = sortButton.closest('th');
+                    header.setAttribute('aria-sort', isActive
+                        ? (sortDirection === 1 ? 'ascending' : 'descending')
+                        : 'none');
+                    sortButton.querySelector('.sort-indicator').textContent = isActive
+                        ? (sortDirection === 1 ? 'ASC' : 'DESC')
+                        : '';
+                });
+
+                renderUsers();
+            });
+        });
+
+        loadUsers();
+    </script>
+</body>
+</html>
