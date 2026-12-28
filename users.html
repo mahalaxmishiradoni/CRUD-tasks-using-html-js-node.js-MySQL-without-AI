@@ -3,425 +3,589 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registered Users</title>
+    <meta name="theme-color" content="#f6f7fb">
+    <title>People directory — People</title>
     <style>
         :root {
             color-scheme: light;
-            font-family: "Segoe UI", Arial, sans-serif;
-            color: #172033;
-            background: #f3f6fb;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: #20263a;
+            background: #f6f7fb;
+            font-synthesis: none;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
-            margin: 0;
+            min-width: 320px;
             min-height: 100vh;
-            padding: 48px 20px;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgb(225 232 255 / 80%), transparent 34rem),
+                #f6f7fb;
         }
 
-        main {
-            max-width: 1000px;
-            margin: 0 auto;
+        button, input, select { font: inherit; }
+        a { color: inherit; }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: min(1160px, calc(100% - 48px));
+            height: 82px;
+            margin: auto;
         }
 
-        .page-heading {
-            margin-bottom: 24px;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #252c43;
+            font-size: 1.03rem;
+            font-weight: 780;
+            letter-spacing: -0.04em;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 13px;
+            background: #5368c5;
+            box-shadow: 0 6px 14px rgb(83 104 197 / 24%);
+            color: #fff;
+            font-size: 0.87rem;
+            letter-spacing: -0.07em;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px;
+            border: 1px solid #e8eaf1;
+            border-radius: 12px;
+            background: rgb(255 255 255 / 72%);
+        }
+
+        .nav a {
+            padding: 9px 14px;
+            border-radius: 8px;
+            color: #777f93;
+            font-size: 0.84rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 150ms ease, color 150ms ease;
+        }
+
+        .nav a:hover { color: #394b9e; }
+        .nav a[aria-current="page"] { background: #eef0ff; color: #4659b2; }
+        main { width: min(1120px, calc(100% - 48px)); margin: 35px auto 72px; }
+        .page-top {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 28px;
         }
 
         .eyebrow {
-            margin: 0 0 8px;
-            color: #5368c5;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
+            margin: 0 0 11px;
+            color: #596dc4;
+            font-size: 0.73rem;
+            font-weight: 780;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
         }
 
         h1 {
             margin: 0;
-            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            color: #252b40;
+            font-size: clamp(2.15rem, 5vw, 3.15rem);
+            font-weight: 760;
+            letter-spacing: -0.07em;
+            line-height: 1.05;
         }
 
-        .subtitle {
-            margin: 8px 0 0;
-            color: #68738a;
-        }
-
-        .users-panel {
-            overflow: hidden;
-            border: 1px solid #e2e8f2;
-            border-radius: 16px;
-            background: #fff;
-            box-shadow: 0 12px 32px rgb(31 48 85 / 8%);
-        }
-
-        .toolbar {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 20px;
-            border-bottom: 1px solid #e8edf5;
-        }
-
-        .search-field {
-            display: grid;
-            flex: 1;
-            gap: 7px;
-            max-width: 420px;
-            color: #536078;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px 13px;
-            border: 1px solid #d7deeb;
-            border-radius: 9px;
-            color: #172033;
-            font: inherit;
-            font-weight: 400;
-        }
-
-        input:focus-visible,
-        button:focus-visible,
-        a:focus-visible {
-            outline: 3px solid #aab7ff;
+        .subtitle { margin: 12px 0 0; color: #777f93; font-size: 0.96rem; line-height: 1.6; }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #b9c4ff;
             outline-offset: 2px;
         }
 
-        button {
-            padding: 10px 16px;
-            border: 0;
-            border-radius: 9px;
-            background: #5368c5;
-            color: #fff;
-            font: inherit;
-            font-weight: 600;
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 15px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background 150ms ease, transform 150ms ease, border-color 150ms ease;
             cursor: pointer;
         }
 
-        button:hover:not(:disabled) {
-            background: #4055b2;
+        .button:hover:not(:disabled) { transform: translateY(-1px); }
+        .button:disabled { cursor: wait; opacity: 0.65; }
+        .button-primary { background: #5368c5; box-shadow: 0 6px 14px rgb(83 104 197 / 18%); color: #fff; }
+        .button-primary:hover:not(:disabled) { background: #4358b5; }
+        .button-quiet { border-color: #e2e5ed; background: #fff; color: #596176; }
+        .button-quiet:hover:not(:disabled) { background: #f8f9fc; }
+        .button-danger { border-color: #f0d6d4; background: #fff9f8; color: #b54742; }
+        .button-danger:hover:not(:disabled) { background: #fff0ee; }
+
+        .overview {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 14px;
+            margin-bottom: 22px;
         }
 
-        button:disabled {
-            cursor: wait;
-            opacity: 0.65;
+        .metric, .tip-card {
+            min-height: 111px;
+            padding: 19px 21px;
+            border: 1px solid #e7eaf2;
+            border-radius: 16px;
+            background: rgb(255 255 255 / 90%);
+            box-shadow: 0 10px 27px rgb(36 47 82 / 4%);
         }
 
-        .list-summary {
+        .metric-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #81889a;
+            font-size: 0.78rem;
+            font-weight: 650;
+        }
+
+        .metric-label span { color: #6375ce; }
+        .metric-value {
+            display: block;
+            margin-top: 8px;
+            color: #2c334b;
+            font-size: 1.65rem;
+            font-weight: 760;
+            letter-spacing: -0.06em;
+        }
+
+        .tip-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-color: #e5e8fb;
+            background: linear-gradient(112deg, #fff 8%, #f5f6ff 100%);
+        }
+
+        .tip-icon {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 12px;
+            background: #e9ecff;
+            color: #5368c5;
+            font-size: 1.05rem;
+        }
+
+        .tip-card strong { display: block; color: #3d4663; font-size: 0.84rem; }
+        .tip-card p { margin: 4px 0 0; color: #82899a; font-size: 0.77rem; line-height: 1.45; }
+        .directory {
+            overflow: hidden;
+            border: 1px solid #e7eaf2;
+            border-radius: 18px;
+            background: rgb(255 255 255 / 94%);
+            box-shadow: 0 16px 42px rgb(36 47 82 / 5%);
+        }
+
+        .directory-heading {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 15px;
+            padding: 21px 23px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .directory-heading h2 { margin: 0; font-size: 1.05rem; letter-spacing: -0.03em; }
+        .directory-heading p { margin: 5px 0 0; color: #8a90a0; font-size: 0.79rem; }
+        .refresh-button {
+            min-height: 36px;
+            padding: 0 11px;
+            border: 1px solid #e3e6ef;
+            border-radius: 9px;
+            background: #fff;
+            color: #596176;
+            font-size: 0.79rem;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .refresh-button:hover { background: #f7f8fb; }
+        .toolbar {
+            display: flex;
+            align-items: end;
             gap: 12px;
-            padding: 16px 20px 10px;
+            padding: 18px 23px;
+            border-bottom: 1px solid #edf0f5;
+            background: #fcfcfe;
         }
 
-        .list-summary h2 {
-            margin: 0;
-            font-size: 1rem;
+        .search-field, .sort-field {
+            display: grid;
+            gap: 7px;
+            color: #747c90;
+            font-size: 0.75rem;
+            font-weight: 680;
         }
 
-        #userCount {
-            color: #68738a;
-            font-size: 0.9rem;
+        .search-field { position: relative; flex: 1; }
+        .search-field input, .sort-field select {
+            min-height: 42px;
+            border: 1px solid #e0e4ed;
+            border-radius: 9px;
+            background: #fff;
+            color: #30374b;
+            outline: none;
         }
 
+        .search-field input { padding: 9px 12px 9px 36px; }
+        .search-field input::placeholder { color: #a0a6b5; }
+        .search-field input:focus, .sort-field select:focus {
+            border-color: #7587dc;
+            box-shadow: 0 0 0 3px rgb(83 104 197 / 11%);
+        }
+
+        .search-icon {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            color: #9299aa;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .sort-field select { min-width: 170px; padding: 0 32px 0 11px; }
         .status {
-            margin: 0 20px 14px;
-            color: #536078;
-            font-size: 0.92rem;
+            margin: 0;
+            padding: 13px 23px;
+            color: #697287;
+            font-size: 0.84rem;
+            line-height: 1.45;
         }
 
-        .status:empty {
-            display: none;
+        .status:empty { display: none; }
+        .status.error { color: #b42318; }
+        .status.success { color: #18794e; }
+        .people-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+            padding: 0 22px 22px;
         }
 
-        .status.error {
-            color: #b42318;
+        .person-card {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 13px;
+            padding: 15px;
+            border: 1px solid #eceef4;
+            border-radius: 13px;
+            background: #fff;
+            transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
         }
 
-        .table-scroll {
-            overflow-x: auto;
+        .person-card:hover {
+            transform: translateY(-2px);
+            border-color: #dce1f6;
+            box-shadow: 0 9px 22px rgb(46 57 97 / 7%);
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
+        .avatar {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 15px;
+            font-size: 0.82rem;
+            font-weight: 780;
+            letter-spacing: 0.02em;
         }
 
-        th,
-        td {
-            padding: 14px 20px;
-            border-top: 1px solid #edf0f6;
+        .avatar[data-tone="0"] { background: #e9ecff; color: #5368c5; }
+        .avatar[data-tone="1"] { background: #e2f3eb; color: #39805c; }
+        .avatar[data-tone="2"] { background: #fff0e4; color: #b76a32; }
+        .avatar[data-tone="3"] { background: #f6e8f4; color: #985387; }
+        .avatar[data-tone="4"] { background: #e2f1f5; color: #397d8c; }
+        .avatar[data-tone="5"] { background: #f8e7e8; color: #ae535a; }
+        .person-details { min-width: 0; flex: 1; }
+        .person-name {
+            overflow: hidden;
+            margin: 0;
+            color: #30374b;
+            font-size: 0.86rem;
+            font-weight: 720;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        th {
-            background: #f8f9fc;
-            color: #68738a;
-            font-size: 0.78rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
+        .person-email {
+            overflow: hidden;
+            margin: 5px 0 0;
+            color: #858c9d;
+            font-size: 0.77rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        th button {
-            padding: 0;
-            background: transparent;
-            color: inherit;
-            font-size: inherit;
-            letter-spacing: inherit;
-            text-align: left;
-            text-transform: inherit;
-        }
-
-        th button:hover:not(:disabled) {
-            background: transparent;
-            color: #4055b2;
-        }
-
-        .sort-indicator {
-            color: #5368c5;
-        }
-
-        tbody tr:hover {
-            background: #f8f9ff;
-        }
-
-        td:last-child {
-            color: #5368c5;
-            overflow-wrap: anywhere;
-        }
-
-        .panel-footer {
-            padding: 15px 20px;
-            border-top: 1px solid #e8edf5;
-            color: #68738a;
-            font-size: 0.85rem;
-        }
-
-        .back-link {
+        .person-id {
             display: inline-block;
-            margin-top: 20px;
-            color: #4055b2;
-            font-weight: 600;
-            text-decoration: none;
+            margin-top: 7px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: #f4f5f9;
+            color: #858c9d;
+            font-size: 0.66rem;
+            font-weight: 680;
         }
 
-        .back-link:hover {
-            text-decoration: underline;
+        .person-actions { display: flex; flex-shrink: 0; gap: 5px; }
+        .icon-button {
+            display: grid;
+            width: 32px;
+            height: 32px;
+            place-items: center;
+            border: 1px solid #e9ebf1;
+            border-radius: 8px;
+            background: #fff;
+            color: #687188;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
         }
 
-        @media (max-width: 600px) {
-            body {
-                padding: 30px 14px;
-            }
+        .icon-button:hover:not(:disabled) { border-color: #d9def4; background: #f5f6ff; color: #5368c5; }
+        .icon-button.delete:hover:not(:disabled) { border-color: #f3d8d6; background: #fff4f2; color: #b54742; }
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 52px 20px;
+            color: #8a90a0;
+            text-align: center;
+        }
 
-            .toolbar {
-                align-items: stretch;
-                flex-direction: column;
-            }
+        .empty-illustration {
+            display: grid;
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 14px;
+            place-items: center;
+            border-radius: 18px;
+            background: #eef0ff;
+            color: #5368c5;
+            font-size: 1.35rem;
+        }
 
-            .search-field {
-                max-width: none;
-            }
+        .empty-state h3 { margin: 0; color: #434b62; font-size: 0.95rem; }
+        .empty-state p { margin: 7px 0 15px; font-size: 0.82rem; }
+        .empty-state[hidden] { display: none; }
+        dialog {
+            width: min(460px, calc(100% - 28px));
+            max-height: calc(100% - 32px);
+            padding: 0;
+            overflow: auto;
+            border: 1px solid #e7eaf2;
+            border-radius: 18px;
+            background: #fff;
+            color: #20263a;
+            box-shadow: 0 24px 80px rgb(28 36 66 / 24%);
+        }
 
-            .toolbar button {
-                width: 100%;
-            }
+        dialog::backdrop { background: rgb(27 34 58 / 48%); backdrop-filter: blur(3px); }
+        .dialog-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 23px 24px 18px;
+            border-bottom: 1px solid #edf0f5;
+        }
 
-            th,
-            td {
-                padding: 12px;
-            }
+        .dialog-header h2 { margin: 0; font-size: 1.13rem; }
+        .dialog-header p { margin: 6px 0 0; color: #858c9d; font-size: 0.81rem; line-height: 1.5; }
+        .close-button {
+            display: grid;
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            place-items: center;
+            border: 1px solid #e7eaf2;
+            border-radius: 9px;
+            background: white;
+            color: #656d80;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .edit-form { display: grid; gap: 15px; padding: 20px 24px 24px; }
+        .edit-form .field {
+            display: grid;
+            gap: 7px;
+            color: #555e73;
+            font-size: 0.8rem;
+            font-weight: 680;
+        }
+
+        .edit-form input {
+            min-height: 43px;
+            padding: 9px 11px;
+            border: 1px solid #dfe3ec;
+            border-radius: 9px;
+            color: #252b40;
+        }
+
+        .edit-hint { margin: -7px 0 0; color: #8990a0; font-size: 0.74rem; line-height: 1.5; }
+        .dialog-status { margin: 0; color: #b42318; font-size: 0.81rem; }
+        .dialog-status:empty { display: none; }
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+
+        @media (max-width: 800px) {
+            .overview { grid-template-columns: 1fr 1fr; }
+            .tip-card { grid-column: 1 / -1; min-height: 88px; }
+            .people-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 560px) {
+            .topbar { width: calc(100% - 28px); height: 72px; }
+            .brand { gap: 8px; }
+            .brand-mark { width: 34px; height: 34px; }
+            .nav { gap: 0; }
+            .nav a { padding: 8px 10px; font-size: 0.76rem; }
+            main { width: calc(100% - 28px); margin-top: 27px; }
+            .page-top { align-items: flex-start; flex-direction: column; }
+            .page-top > .button { width: 100%; }
+            .overview { grid-template-columns: 1fr 1fr; gap: 9px; }
+            .metric { min-height: 96px; padding: 15px; }
+            .metric-value { font-size: 1.4rem; }
+            .tip-card { padding: 15px; }
+            .directory-heading { padding: 18px 16px; }
+            .toolbar { align-items: stretch; flex-direction: column; padding: 15px 16px; }
+            .sort-field select { width: 100%; }
+            .search-icon { bottom: 12px; }
+            .people-grid { padding: 0 13px 14px; }
+            .person-card { gap: 9px; padding: 11px; }
+            .avatar { width: 40px; height: 40px; border-radius: 13px; }
+            .person-actions { gap: 3px; }
+            .icon-button { width: 29px; height: 30px; }
+            .dialog-header { padding: 20px 19px 15px; }
+            .edit-form { padding: 17px 19px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
         }
     </style>
+    <script src="users.js" defer></script>
 </head>
 <body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="People home">
+            <span class="brand-mark" aria-hidden="true">p.</span><span>people&nbsp;studio</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+            <a href="/">Add person</a>
+            <a href="/users.html" aria-current="page">Directory</a>
+        </nav>
+    </header>
+
     <main>
-        <header class="page-heading">
-            <p class="eyebrow">Your account directory</p>
-            <h1>Registered users</h1>
-            <p class="subtitle">Browse the people registered in your application.</p>
+        <header class="page-top">
+            <div>
+                <p class="eyebrow">People / Directory</p>
+                <h1>Your people,<br>all in one place.</h1>
+                <p class="subtitle">A thoughtful little space to find and care for your team.</p>
+            </div>
+            <a class="button button-primary" href="/">＋&nbsp; Add someone</a>
         </header>
 
-        <section class="users-panel" aria-labelledby="listTitle">
-            <div class="toolbar">
-                <label class="search-field" for="searchInput">
-                    Search users
-                    <input
-                        id="searchInput"
-                        type="search"
-                        placeholder="Search by name or email"
-                        autocomplete="off"
-                    >
-                </label>
-                <button id="refreshButton" type="button">Refresh list</button>
-            </div>
-
-            <div class="list-summary">
-                <h2 id="listTitle">All users</h2>
-                <span id="userCount">0 users</span>
-            </div>
-            <p id="status" class="status" role="status" aria-live="polite">Loading users...</p>
-
-            <div class="table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th scope="col" aria-sort="ascending">
-                                <button type="button" data-sort="id">
-                                    ID <span class="sort-indicator" aria-hidden="true">ASC</span>
-                                </button>
-                            </th>
-                            <th scope="col" aria-sort="none">
-                                <button type="button" data-sort="firstname">
-                                    First name <span class="sort-indicator" aria-hidden="true"></span>
-                                </button>
-                            </th>
-                            <th scope="col" aria-sort="none">
-                                <button type="button" data-sort="lastname">
-                                    Last name <span class="sort-indicator" aria-hidden="true"></span>
-                                </button>
-                            </th>
-                            <th scope="col" aria-sort="none">
-                                <button type="button" data-sort="email">
-                                    Email <span class="sort-indicator" aria-hidden="true"></span>
-                                </button>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="userRows"></tbody>
-                </table>
-            </div>
-
-            <footer class="panel-footer">User information is read-only. Passwords are not displayed.</footer>
+        <section class="overview" aria-label="Directory overview">
+            <article class="metric">
+                <span class="metric-label"><span aria-hidden="true">●</span> People in directory</span>
+                <strong id="totalUsers" class="metric-value">—</strong>
+            </article>
+            <article class="metric">
+                <span class="metric-label"><span aria-hidden="true">⌕</span> Matching your search</span>
+                <strong id="visibleUsers" class="metric-value">—</strong>
+            </article>
+            <aside class="tip-card">
+                <span class="tip-icon" aria-hidden="true">✳</span>
+                <div><strong>A little tip</strong><p>Search by name or email, then use the quick actions to update a profile.</p></div>
+            </aside>
         </section>
 
-        <a class="back-link" href="http://localhost:3000/">Back to registration</a>
+        <section class="directory" aria-labelledby="directoryTitle">
+            <div class="directory-heading">
+                <div>
+                    <h2 id="directoryTitle">The directory</h2>
+                    <p>Your registered people, ready when you need them.</p>
+                </div>
+                <button id="refreshButton" class="refresh-button" type="button">↻&nbsp; Refresh</button>
+            </div>
+            <div class="toolbar">
+                <label class="search-field" for="searchInput">
+                    <span>Find a person</span>
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+                    <input id="searchInput" type="search" placeholder="Try a name, email or ID…" autocomplete="off">
+                </label>
+                <label class="sort-field" for="sortSelect">
+                    <span>Sort by</span>
+                    <select id="sortSelect">
+                        <option value="newest">Recently added</option>
+                        <option value="firstname">First name A–Z</option>
+                        <option value="lastname">Last name A–Z</option>
+                        <option value="email">Email A–Z</option>
+                    </select>
+                </label>
+            </div>
+            <p id="status" class="status" role="status" aria-live="polite">Loading your directory…</p>
+            <div id="peopleGrid" class="people-grid"></div>
+        </section>
     </main>
 
-    <script>
-        const apiUrl = 'http://localhost:3000/api/users';
-        const userRows = document.getElementById('userRows');
-        const statusMessage = document.getElementById('status');
-        const userCount = document.getElementById('userCount');
-        const searchInput = document.getElementById('searchInput');
-        const refreshButton = document.getElementById('refreshButton');
-
-        let users = [];
-        let sortColumn = 'id';
-        let sortDirection = 1;
-
-        function renderUsers() {
-            const searchTerm = searchInput.value.trim().toLowerCase();
-            const visibleUsers = users
-                .filter((user) => [user.id, user.firstname, user.lastname, user.email]
-                    .some((value) => String(value ?? '').toLowerCase().includes(searchTerm)))
-                .sort((first, second) => {
-                    const firstValue = String(first[sortColumn] ?? '');
-                    const secondValue = String(second[sortColumn] ?? '');
-                    return sortDirection * firstValue.localeCompare(secondValue, undefined, {
-                        sensitivity: 'base',
-                        numeric: true
-                    });
-                });
-
-            userRows.replaceChildren();
-            userCount.textContent = users.length === visibleUsers.length
-                ? `${users.length} ${users.length === 1 ? 'user' : 'users'}`
-                : `Showing ${visibleUsers.length} of ${users.length} users`;
-
-            if (users.length === 0) {
-                statusMessage.textContent = 'No users found. Register a user to see them here.';
-            } else if (visibleUsers.length === 0) {
-                statusMessage.textContent = 'No users match your search.';
-            } else {
-                statusMessage.textContent = '';
-            }
-            statusMessage.classList.remove('error');
-
-            visibleUsers.forEach((user) => {
-                const row = document.createElement('tr');
-
-                [user.id, user.firstname, user.lastname, user.email].forEach((value) => {
-                    const cell = document.createElement('td');
-                    cell.textContent = value ?? '';
-                    row.appendChild(cell);
-                });
-
-                userRows.appendChild(row);
-            });
-        }
-
-        async function loadUsers() {
-            refreshButton.disabled = true;
-            statusMessage.classList.remove('error');
-            statusMessage.textContent = 'Loading users...';
-
-            try {
-                const response = await fetch(apiUrl);
-                const contentType = response.headers.get('content-type') || '';
-
-                if (!contentType.includes('application/json')) {
-                    throw new Error('The API did not return JSON. Restart the Node server and try again.');
-                }
-
-                const result = await response.json();
-                if (!response.ok) {
-                    throw new Error(result.message || 'Unable to retrieve users.');
-                }
-                if (!Array.isArray(result)) {
-                    throw new Error('The API returned an unexpected response.');
-                }
-                if (result.some((user) => user.id === undefined || user.id === null)) {
-                    throw new Error('The running API does not include user IDs. Restart the Node server and try again.');
-                }
-
-                users = result;
-                renderUsers();
-            } catch (error) {
-                statusMessage.classList.add('error');
-                statusMessage.textContent = error.message || 'Unable to retrieve users.';
-            } finally {
-                refreshButton.disabled = false;
-            }
-        }
-
-        searchInput.addEventListener('input', renderUsers);
-        refreshButton.addEventListener('click', loadUsers);
-
-        document.querySelectorAll('[data-sort]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const nextColumn = button.dataset.sort;
-                if (sortColumn === nextColumn) {
-                    sortDirection *= -1;
-                } else {
-                    sortColumn = nextColumn;
-                    sortDirection = 1;
-                }
-
-                document.querySelectorAll('[data-sort]').forEach((sortButton) => {
-                    const isActive = sortButton.dataset.sort === sortColumn;
-                    const header = sortButton.closest('th');
-                    header.setAttribute('aria-sort', isActive
-                        ? (sortDirection === 1 ? 'ascending' : 'descending')
-                        : 'none');
-                    sortButton.querySelector('.sort-indicator').textContent = isActive
-                        ? (sortDirection === 1 ? 'ASC' : 'DESC')
-                        : '';
-                });
-
-                renderUsers();
-            });
-        });
-
-        loadUsers();
-    </script>
+    <dialog id="editDialog" aria-labelledby="editTitle">
+        <div class="dialog-header">
+            <div>
+                <h2 id="editTitle">Edit profile</h2>
+                <p>Make a change and we’ll keep the directory up to date.</p>
+            </div>
+            <button id="closeDialog" class="close-button" type="button" aria-label="Close edit dialog">×</button>
+        </div>
+        <form id="editForm" class="edit-form" novalidate>
+            <label class="field" for="editFirstname">First name
+                <input id="editFirstname" name="firstname" type="text" maxlength="80" autocomplete="given-name" required>
+            </label>
+            <label class="field" for="editLastname">Last name
+                <input id="editLastname" name="lastname" type="text" maxlength="80" autocomplete="family-name" required>
+            </label>
+            <label class="field" for="editEmail">Email address
+                <input id="editEmail" name="email" type="email" maxlength="254" autocomplete="email" required>
+            </label>
+            <label class="field" for="editPassword">New password <span class="edit-hint">Optional — leave blank to keep the current password.</span>
+                <input id="editPassword" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password">
+            </label>
+            <p id="editStatus" class="dialog-status" role="status" aria-live="polite"></p>
+            <div class="dialog-actions">
+                <button id="cancelEdit" class="button button-quiet" type="button">Cancel</button>
+                <button id="saveEdit" class="button button-primary" type="submit">Save changes</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>

@@ -1,20 +1,501 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>CRUD-task-using-html-js-node.js-mysql-without-AI</title>
-<script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Add a person — People</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: #20263a;
+            background: #f6f7fb;
+            font-synthesis: none;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgb(225 232 255 / 80%), transparent 34rem),
+                #f6f7fb;
+        }
+
+        button, input { font: inherit; }
+        a { color: inherit; }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: min(1160px, calc(100% - 48px));
+            height: 82px;
+            margin: auto;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #252c43;
+            font-size: 1.03rem;
+            font-weight: 780;
+            letter-spacing: -0.04em;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 13px;
+            background: #5368c5;
+            box-shadow: 0 6px 14px rgb(83 104 197 / 24%);
+            color: #fff;
+            font-size: 0.87rem;
+            letter-spacing: -0.07em;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px;
+            border: 1px solid #e8eaf1;
+            border-radius: 12px;
+            background: rgb(255 255 255 / 72%);
+        }
+
+        .nav a {
+            padding: 9px 14px;
+            border-radius: 8px;
+            color: #777f93;
+            font-size: 0.84rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 150ms ease, color 150ms ease;
+        }
+
+        .nav a:hover { color: #394b9e; }
+        .nav a[aria-current="page"] {
+            background: #eef0ff;
+            color: #4659b2;
+        }
+
+        main {
+            width: min(1080px, calc(100% - 48px));
+            margin: 34px auto 72px;
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: #596dc4;
+            font-size: 0.73rem;
+            font-weight: 780;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .page-title {
+            max-width: 670px;
+            margin: 0;
+            color: #252b40;
+            font-size: clamp(2.25rem, 5vw, 3.45rem);
+            font-weight: 760;
+            letter-spacing: -0.07em;
+            line-height: 1.04;
+        }
+
+        .page-subtitle {
+            max-width: 540px;
+            margin: 16px 0 0;
+            color: #777f93;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .register-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.22fr) minmax(290px, 0.78fr);
+            gap: 22px;
+            margin-top: 34px;
+        }
+
+        .card {
+            border: 1px solid #e7eaf2;
+            border-radius: 20px;
+            background: rgb(255 255 255 / 92%);
+            box-shadow: 0 18px 48px rgb(36 47 82 / 6%);
+        }
+
+        .form-card { padding: clamp(22px, 4vw, 34px); }
+        .card-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        h2, h3 { margin: 0; letter-spacing: -0.035em; }
+        .card-heading h2 { font-size: 1.23rem; }
+        .card-heading p {
+            margin: 7px 0 0;
+            color: #858b9b;
+            font-size: 0.88rem;
+        }
+
+        .step {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 10px;
+            border: 1px solid #e7eafa;
+            border-radius: 20px;
+            background: #f8f9ff;
+            color: #5668ba;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .step-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #6578d0;
+            box-shadow: 0 0 0 3px #e5e9ff;
+        }
+
+        .fields { display: grid; gap: 17px; }
+        .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+        .field {
+            display: grid;
+            gap: 8px;
+            color: #4c5469;
+            font-size: 0.83rem;
+            font-weight: 680;
+        }
+
+        input {
+            width: 100%;
+            min-height: 47px;
+            padding: 11px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            background: #fff;
+            color: #242a3f;
+            outline: none;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+
+        input::placeholder { color: #a6abba; }
+        input:focus {
+            border-color: #7587dc;
+            box-shadow: 0 0 0 3px rgb(83 104 197 / 12%);
+        }
+
+        button:focus-visible, a:focus-visible, input:focus-visible {
+            outline: 3px solid #b9c4ff;
+            outline-offset: 2px;
+        }
+
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 72px; }
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            padding: 6px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #596dc4;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .strength-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 9px;
+            color: #9096a5;
+            font-size: 0.74rem;
+        }
+
+        .strength-bars { display: flex; gap: 4px; }
+        .strength-bars span {
+            width: 27px;
+            height: 4px;
+            border-radius: 5px;
+            background: #e8eaf0;
+            transition: background 150ms ease;
+        }
+
+        .strength-bars[data-strength="1"] span:nth-child(-n+1) { background: #e7a65c; }
+        .strength-bars[data-strength="2"] span:nth-child(-n+2) { background: #d4bd59; }
+        .strength-bars[data-strength="3"] span:nth-child(-n+3) { background: #70aa82; }
+        .strength-bars[data-strength="4"] span { background: #4f9b73; }
+        .status {
+            margin: 17px 0 0;
+            color: #536078;
+            font-size: 0.87rem;
+            line-height: 1.5;
+        }
+
+        .status:empty { display: none; }
+        .status.error { color: #b42318; }
+        .status.success { color: #18794e; }
+        .submit-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            min-height: 48px;
+            margin-top: 23px;
+            border: 0;
+            border-radius: 10px;
+            background: #5368c5;
+            box-shadow: 0 7px 14px rgb(83 104 197 / 20%);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 720;
+            transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+            cursor: pointer;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background: #4358b5;
+            box-shadow: 0 10px 20px rgb(83 104 197 / 24%);
+        }
+
+        .submit-button:disabled { cursor: wait; opacity: 0.7; }
+        .success-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            margin-top: 18px;
+            padding: 16px;
+            border: 1px solid #d5ebdd;
+            border-radius: 12px;
+            background: #f3fbf6;
+        }
+
+        .success-card[hidden] { display: none; }
+        .success-icon {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 50%;
+            background: #dff2e5;
+            color: #247447;
+            font-weight: 800;
+        }
+
+        .success-card strong { display: block; color: #275f3d; font-size: 0.88rem; }
+        .success-card p { margin: 4px 0 0; color: #64806d; font-size: 0.82rem; line-height: 1.5; }
+        .success-card a { color: #286a44; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+        .side-card {
+            position: relative;
+            display: flex;
+            min-height: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 29px;
+            border: 0;
+            background: #303b78;
+            color: #fff;
+        }
+
+        .side-card::before, .side-card::after {
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgb(255 255 255 / 12%);
+            border-radius: 50%;
+            content: "";
+            pointer-events: none;
+        }
+
+        .side-card::before { top: -112px; right: -70px; }
+        .side-card::after { top: -78px; right: -35px; }
+        .side-content, .side-bottom { position: relative; z-index: 1; }
+        .sparkle {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 28px;
+            place-items: center;
+            border: 1px solid rgb(255 255 255 / 18%);
+            border-radius: 14px;
+            background: rgb(255 255 255 / 10%);
+            color: #dce2ff;
+            font-size: 1.25rem;
+        }
+
+        .side-card h2 {
+            max-width: 280px;
+            font-size: 1.55rem;
+            line-height: 1.18;
+        }
+
+        .side-card .side-copy {
+            max-width: 300px;
+            margin: 12px 0 0;
+            color: #c4cbea;
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .steps { display: grid; gap: 18px; margin-top: 32px; }
+        .workflow-step { display: flex; align-items: center; gap: 12px; }
+        .workflow-number {
+            display: grid;
+            width: 29px;
+            height: 29px;
+            flex-shrink: 0;
+            place-items: center;
+            border: 1px solid rgb(255 255 255 / 18%);
+            border-radius: 50%;
+            color: #e5e8fa;
+            font-size: 0.75rem;
+            font-weight: 750;
+        }
+
+        .workflow-step span:last-child { color: #e0e4f4; font-size: 0.83rem; }
+        .side-bottom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 38px;
+            padding-top: 20px;
+            border-top: 1px solid rgb(255 255 255 / 14%);
+            color: #d4daf3;
+            font-size: 0.77rem;
+            line-height: 1.5;
+        }
+
+        .lock-icon { color: #b8e2c8; font-size: 1rem; }
+        @media (max-width: 760px) {
+            .register-layout { grid-template-columns: 1fr; }
+            .side-card { min-height: 390px; }
+        }
+
+        @media (max-width: 520px) {
+            .topbar { width: calc(100% - 28px); height: 72px; }
+            .brand { gap: 8px; }
+            .brand-mark { width: 34px; height: 34px; }
+            .nav { gap: 0; }
+            .nav a { padding: 8px 10px; font-size: 0.76rem; }
+            main { width: calc(100% - 28px); margin-top: 28px; }
+            .page-title { font-size: 2.35rem; }
+            .name-row { grid-template-columns: 1fr; }
+            .side-card { min-height: 360px; padding: 24px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+    <script src="script.js" defer></script>
 </head>
-    <body>
-       <form method="POST" id="regID" onsubmit="return validateForm()">
-            <input type="text" name="FIRSTNAME" placeholder="FIRSTNAME" id="FIRSTNAME" required>
-            <br> <br>
-             <input type="text" name="LASTNAME" placeholder="LASTNAME" id="LASTNAME" required>
-             <br> <br>
-              <input type="email" name="email" placeholder="email ID" id="emailID" required>
-              <br> <br>
-              <input type="password" name="password" placeholder="Password" id="password" required>
-              <br> <br>
-              <input type="submit" value="Submit">
-       </form>
-       <p><a href="/users.html">View registered users</a></p>
-    </body>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="People home">
+            <span class="brand-mark" aria-hidden="true">p.</span><span>people&nbsp;studio</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+            <a href="/" aria-current="page">Add person</a>
+            <a href="/users.html">Directory</a>
+        </nav>
+    </header>
+
+    <main>
+        <header>
+            <p class="eyebrow">People / New profile</p>
+            <h1 class="page-title">Good teams start<br>with good people.</h1>
+            <p class="page-subtitle">Create a profile for someone new. Their details will be ready to find and manage in your directory.</p>
+        </header>
+
+        <div class="register-layout">
+            <section class="card form-card" aria-labelledby="formTitle">
+                <div class="card-heading">
+                    <div>
+                        <h2 id="formTitle">Create a profile</h2>
+                        <p>All fields are kept private and secure.</p>
+                    </div>
+                    <span class="step"><span class="step-dot" aria-hidden="true"></span>Step 1 of 1</span>
+                </div>
+
+                <form id="userForm" novalidate>
+                    <div class="fields">
+                        <div class="name-row">
+                            <label class="field" for="firstname">First name
+                                <input id="firstname" name="firstname" type="text" maxlength="80" autocomplete="given-name" placeholder="e.g. Alex" required>
+                            </label>
+                            <label class="field" for="lastname">Last name
+                                <input id="lastname" name="lastname" type="text" maxlength="80" autocomplete="family-name" placeholder="e.g. Morgan" required>
+                            </label>
+                        </div>
+                        <label class="field" for="email">Email address
+                            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="alex@example.com" required>
+                        </label>
+                        <label class="field" for="password">Create password
+                            <span class="password-wrap">
+                                <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters" required>
+                                <button id="togglePassword" class="password-toggle" type="button" aria-pressed="false">Show</button>
+                            </span>
+                            <span class="strength-row">
+                                <span id="strengthLabel">Use 8 or more characters</span>
+                                <span id="strengthBars" class="strength-bars" data-strength="0" aria-hidden="true">
+                                    <span></span><span></span><span></span><span></span>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    <p id="status" class="status" role="status" aria-live="polite"></p>
+                    <button id="submitButton" class="submit-button" type="submit">
+                        Create profile <span aria-hidden="true">↗</span>
+                    </button>
+                </form>
+
+                <section id="successCard" class="success-card" aria-live="polite" hidden>
+                    <span class="success-icon" aria-hidden="true">✓</span>
+                    <div>
+                        <strong>Profile added</strong>
+                        <p id="successMessage">The new profile is ready.</p>
+                        <p><a href="/users.html">Open the people directory →</a></p>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="card side-card" aria-label="How it works">
+                <div class="side-content">
+                    <span class="sparkle" aria-hidden="true">✳</span>
+                    <p class="eyebrow" style="color:#c4cfff">A little less admin</p>
+                    <h2>Everything about your people, in one tidy place.</h2>
+                    <p class="side-copy">Add someone here, then head to the directory whenever you need to search, edit or remove a profile.</p>
+                    <div class="steps">
+                        <div class="workflow-step"><span class="workflow-number">1</span><span>Add a profile</span></div>
+                        <div class="workflow-step"><span class="workflow-number">2</span><span>Find them in your directory</span></div>
+                        <div class="workflow-step"><span class="workflow-number">3</span><span>Keep details up to date</span></div>
+                    </div>
+                </div>
+                <div class="side-bottom"><span class="lock-icon" aria-hidden="true">●</span><span>Passwords are protected with a salted hash and never shown in the directory.</span></div>
+            </aside>
+        </div>
+    </main>
+</body>
 </html>
